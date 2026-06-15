@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Struggle';
+  src: url('./struggle-regular.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  /* --font-display: 'Chango', system-ui; */
+  --font-display: 'Struggle', system-ui;
+  --font-body: 'Baloo 2', system-ui;
+  --color-ink: #443c38;
+  --color-paper: #fdfaf4;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Borda irregular estilo "desenhado à mão" */
+.sketchy {
+  border: 3px solid var(--color-ink);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+}
+
+.dotted-grid {
+  background-image: radial-gradient(#d6cfc4 1.6px, transparent 1.6px);
+  background-size: 20px 20px;
+}
