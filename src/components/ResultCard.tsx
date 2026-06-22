@@ -1,14 +1,17 @@
 import { motion } from 'motion/react';
-import type { FlagResult } from '../api/mock';
+import type { FlagResult } from '../api/service';
 import { codeToFlagEmoji } from '../utils/flags';
 
 interface Props {
-  result: FlagResult;
+  results: FlagResult[];
   croppedImage: string;
   onReset: () => void;
 }
 
-export default function ResultCard({ result, croppedImage, onReset }: Props) {
+export default function ResultCard({ results, croppedImage, onReset }: Props) {
+  const result = results[0];
+  console.log('Results ===>', results);
+
   return (
     <motion.div
       className="sketchy flex flex-col items-center gap-4 bg-white p-6 shadow-[8px_8px_0_#443c38]"
@@ -29,7 +32,7 @@ export default function ResultCard({ result, croppedImage, onReset }: Props) {
       <h2 className="font-display text-3xl">{result.country}</h2>
 
       <p className="text-sm font-bold text-ink/60">
-        confiança: {(result.confidence * 100).toFixed(0)}%
+        confidence: {result.confidence.toFixed(0)}%
       </p>
 
       <img

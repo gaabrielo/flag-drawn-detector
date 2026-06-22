@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { BrushIcon, EraserIcon, ReturnIcon, TrashIcon } from '../utils/icons';
 
 const COLORS = [
   '#e63329',
@@ -11,22 +12,24 @@ const COLORS = [
   '#ffffff',
 ];
 
-const SIZES = [3, 6, 10];
+const SIZES = [3, 6, 12];
 
 interface Props {
   color: string;
   setColor: (c: string) => void;
-  brushSize: number;
-  setBrushSize: (s: number) => void;
+  brushSize: number | null;
+  setBrushSize: (s: number | null) => void;
   eraser: boolean;
   setEraser: (e: boolean) => void;
+  fillTool: boolean;
+  setFillTool: (f: boolean) => void;
   onUndo: () => void;
   onClear: () => void;
   disabled: boolean;
 }
 
 const toolBtn =
-  'sketchy flex h-12 w-12 items-center justify-center bg-white text-xl ' +
+  'sketchy flex h-12 w-12 items-center justify-center bg-white text-xl p-1.5 ' +
   'shadow-[3px_3px_0_#443c38] disabled:opacity-40';
 
 export default function Toolbar(p: Props) {
@@ -62,7 +65,10 @@ export default function Toolbar(p: Props) {
             key={s}
             disabled={p.disabled}
             whileTap={{ scale: 0.9 }}
-            onClick={() => p.setBrushSize(s)}
+            onClick={() => {
+              p.setBrushSize(s);
+              p.setFillTool(false);
+            }}
             className={`${toolBtn} ${p.brushSize === s ? 'bg-yellow-200' : ''}`}
           >
             <span
@@ -71,6 +77,18 @@ export default function Toolbar(p: Props) {
             />
           </motion.button>
         ))}
+
+        <motion.button
+          disabled={p.disabled}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => {
+            p.setFillTool(!p.fillTool);
+            p.setBrushSize(null);
+          }}
+          className={`${toolBtn} ${p.fillTool ? 'bg-yellow-200' : ''}`}
+        >
+          <BrushIcon />
+        </motion.button>
       </div>
 
       {/* ferramentas */}
@@ -80,10 +98,13 @@ export default function Toolbar(p: Props) {
           disabled={p.disabled}
           whileHover={{ rotate: -8 }}
           whileTap={{ scale: 0.9 }}
-          onClick={() => p.setEraser(!p.eraser)}
-          className={`${toolBtn} ${p.eraser ? 'bg-pink-200' : ''}`}
+          onClick={() => {
+            p.setEraser(!p.eraser);
+            p.setFillTool(false);
+          }}
+          className={`${toolBtn} ${p.eraser ? 'bg-pink-200!' : ''}`}
         >
-          🧽
+          <EraserIcon />
         </motion.button>
         <motion.button
           title="Desfazer"
@@ -93,7 +114,7 @@ export default function Toolbar(p: Props) {
           onClick={p.onUndo}
           className={toolBtn}
         >
-          ↩️
+          <ReturnIcon />
         </motion.button>
         <motion.button
           title="Limpar tudo"
@@ -103,7 +124,7 @@ export default function Toolbar(p: Props) {
           onClick={p.onClear}
           className={toolBtn}
         >
-          🗑️
+          <TrashIcon />
         </motion.button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import DrawingBoard, {
   type DrawingBoardHandle,
@@ -6,21 +6,33 @@ import DrawingBoard, {
 import Toolbar from './components/Toolbar';
 import FlagCycler from './components/FlagCycler';
 import ResultCard from './components/ResultCard';
-import { identifyFlag, type FlagResult } from './api/mock';
+import { identifyFlag, type FlagResult } from './api/service';
 import { cropDrawing } from './utils/image';
-import { MagnifierGlassIcon } from './utils/icons';
+import { LoadingIcon, MagnifierGlassIcon } from './utils/icons';
 
 type Status = 'idle' | 'scanning' | 'result';
 
 export default function App() {
   const boardRef = useRef<DrawingBoardHandle>(null);
   const [color, setColor] = useState('#e63329');
-  const [brushSize, setBrushSize] = useState(6);
+  const [brushSize, setBrushSize] = useState<number | null>(6);
   const [eraser, setEraser] = useState(false);
+  const [fillTool, setFillTool] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
-  const [result, setResult] = useState<FlagResult | null>(null);
+  const [result, setResult] = useState<FlagResult[] | null>(null);
   const [cropped, setCropped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+        e.preventDefault();
+        boardRef.current?.undo();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleIdentify = async () => {
     const canvas = boardRef.current?.getCanvas();
@@ -28,7 +40,7 @@ export default function App() {
 
     const image = cropDrawing(canvas);
     if (!image) {
-      setError('Desenhe uma bandeira primeiro! ✏️');
+      setError('Draw a flag first! ✏️');
       setTimeout(() => setError(null), 2500);
       return;
     }
@@ -58,6 +70,7 @@ export default function App() {
           color={color}
           brushSize={brushSize}
           eraser={eraser}
+          fillTool={fillTool}
           scanning={scanning}
           disabled={status !== 'idle'}
         />
@@ -66,11 +79,6 @@ export default function App() {
       {/* PAINEL */}
       <section className="flex flex-col justify-between lg:w-[24rem] lg:py-4">
         <header className="flex flex-col gap-8">
-          {/* <div className="font-display text-4xl leading-tight lg:text-5xl flex items-center tracking-tight">
-            <span>FLAG</span>
-            <FlagCycler size="text-6xl lg:text-8xl -translate-x-2 -translate-y-1 z-2" />
-            <span className="-translate-x-4">DETECTOR</span>
-          </div> */}
           <h1 className="font-display text-4xl leading-8 lg:text-6xl tracking-tight -mt-8">
             FLAG
             <FlagCycler size="text-6xl lg:text-[6rem] translate-y-3 z-2" />
@@ -89,7 +97,7 @@ export default function App() {
           {status === 'result' && result && cropped ? (
             <ResultCard
               key="result"
-              result={result}
+              results={result}
               croppedImage={cropped}
               onReset={handleReset}
             />
@@ -106,6 +114,8 @@ export default function App() {
                 setBrushSize={setBrushSize}
                 eraser={eraser}
                 setEraser={setEraser}
+                fillTool={fillTool}
+                setFillTool={setFillTool}
                 onUndo={() => boardRef.current?.undo()}
                 onClear={() => boardRef.current?.clear()}
                 disabled={scanning}
@@ -138,15 +148,13 @@ export default function App() {
                         ease: 'linear',
                       }}
                     >
-                      🛰️
+                      <LoadingIcon className="text-ink w-8 h-8" />
                     </motion.span>
                     scanning…
                   </>
                 ) : (
-                  // <>🔍 identify</>
                   <>
-                    <MagnifierGlassIcon className="stroke-3 text-ink w-8 h-8" />{' '}
-                    identify
+                    <MagnifierGlassIcon className="text-ink w-8 h-8" /> identify
                   </>
                 )}
               </motion.button>
